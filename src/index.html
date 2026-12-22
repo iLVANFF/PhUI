@@ -77,4 +77,5 @@ document.getElementById('search').addEventListener('keydown',e=>{if(e.key==='Ent
 function tick(){document.getElementById('clock').textContent=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}tick();setInterval(tick,1000);
 document.addEventListener('click',e=>{if(!e.target.closest('#startMenu')&&!e.target.closest('#startBtn'))menu.classList.remove('open')});
 </script>
+ <script src="icons.js"></script>
 </body></html>
