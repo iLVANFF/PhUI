@@ -17,6 +17,7 @@
     const h = document.createElement('h2');
     h.textContent = texto;
     area.replaceChildren(h);
+    area.scrollTop = 0;
   }
 
   async function inicio() {
@@ -33,7 +34,26 @@
     if (r.error) return area.append('Não foi possível abrir: ' + r.error);
     if (!r.items.length) return area.append('Pasta vazia');
     r.items.forEach((i) => linha(i.name, i.dir ? PASTA : ARQUIVO,
-      i.dir ? () => abrir(i.path) : () => notify('Abrir arquivos vem na próxima etapa.')));
+      i.dir ? () => abrir(i.path) : () => ver(i, r.path)));
+  }
+
+  async function ver(item, pasta) {
+    const r = await window.phui.open(item.path);
+    titulo(item.name);
+    linha('Voltar', PASTA, () => abrir(pasta));
+    if (r.error) return area.append(r.error);
+    if (r.type === 'image') {
+      const img = document.createElement('img');
+      img.src = r.data;
+      img.style.maxWidth = '100%';
+      img.onerror = () => img.replaceWith('Não foi possível mostrar a imagem.');
+      area.append(img);
+    } else {
+      const pre = document.createElement('pre');
+      pre.textContent = r.data;
+      pre.style.whiteSpace = 'pre-wrap';
+      area.append(pre);
+    }
   }
 
   if (window.phui) inicio();
