@@ -1,0 +1,39 @@
+{
+  "name": "phui-desktop",
+  "version": "1.0.0",
+  "description": "PhUI desktop environment prototype for GameHub/Wine compatibility testing",
+  "main": "main.js",
+  "author": "PhUI Project",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win portable"
+  },
+  "devDependencies": {
+    "electron": "35.7.5",
+    "electron-builder": "26.0.12"
+  },
+  "build": {
+    "appId": "com.phui.desktop",
+    "productName": "PhUI",
+    "asar": true,
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "src/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    }
+  }
+}
