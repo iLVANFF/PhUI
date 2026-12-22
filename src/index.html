@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PhUI 1.0 — Desktop Preview</title>
+<style>
+:root{--blue:#0078d7;--panel:#202020;--glass:rgba(24,32,42,.94);--text:#fff}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;font:14px "Segoe UI",Arial,sans-serif;color:var(--text)}
+#desktop{height:100%;position:relative;background:linear-gradient(135deg,#0879bd,#063c78 55%,#071c42);overflow:hidden}
+.wallpaper{position:absolute;inset:0;background:radial-gradient(ellipse at 68% 50%,rgba(75,190,255,.65),transparent 30%),linear-gradient(115deg,transparent 45%,rgba(0,155,255,.24) 45.2%,transparent 66%);pointer-events:none}
+.icons{position:absolute;top:18px;left:16px;display:grid;gap:18px}
+.desk-icon{width:76px;text-align:center;padding:7px 3px;border:1px solid transparent;border-radius:4px;cursor:pointer;text-shadow:0 1px 3px #000}
+.desk-icon:hover{background:#ffffff22;border-color:#ffffff55}.emoji{font-size:30px;display:block;margin-bottom:5px}
+.taskbar{position:absolute;bottom:0;left:0;right:0;height:48px;background:rgba(20,20,20,.94);display:flex;align-items:center;z-index:20}
+.start-btn{height:48px;width:52px;border:0;background:transparent;color:white;font-size:23px;cursor:pointer}.start-btn:hover,.task:hover{background:#ffffff20}
+.search{height:34px;width:min(250px,35vw);background:#333;border:1px solid #555;color:white;padding:0 10px;margin-right:8px}
+.task{height:48px;min-width:48px;padding:0 14px;border:0;background:transparent;color:white;cursor:pointer}
+.tray{margin-left:auto;padding:0 14px;font-size:12px}
+.start-menu{display:none;position:absolute;bottom:48px;left:0;width:min(520px,96vw);height:min(570px,78vh);background:rgba(25,28,33,.97);box-shadow:0 8px 30px #0008;z-index:30;padding:18px}
+.start-menu.open{display:block}.start-head{font-size:18px;margin-bottom:15px}.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.tile{min-height:82px;background:#1768a5;border:0;color:white;text-align:left;padding:12px;cursor:pointer}.tile:hover{filter:brightness(1.2)}
+.window{position:absolute;left:15%;top:12%;width:min(620px,88vw);height:min(430px,70vh);background:#f3f3f3;color:#222;box-shadow:0 12px 35px #0008;display:none;z-index:5;min-width:260px;min-height:180px}
+.window.show{display:flex;flex-direction:column}.titlebar{height:36px;background:#f5f5f5;display:flex;align-items:center;padding-left:12px;cursor:move;user-select:none}
+.win-title{flex:1}.win-controls button{height:36px;width:42px;border:0;background:transparent;cursor:pointer}.win-controls button:hover{background:#ddd}.win-controls .close:hover{background:#e81123;color:white}
+.content{padding:18px;overflow:auto;flex:1}.content h2{font-size:20px;font-weight:400;margin:0 0 12px}.content p{line-height:1.5}
+.file-row{padding:9px;border-bottom:1px solid #ddd}.status{color:#555;font-size:12px;margin-top:14px}
+#toast{position:absolute;bottom:62px;right:16px;background:#222;padding:10px 14px;border-radius:4px;display:none;z-index:40}
+@media(max-width:500px){.search{width:34vw}.window{left:5%;top:9%;width:90vw;height:70vh}.tray{padding:0 7px}}
+</style>
+</head>
+<body>
+<div id="desktop">
+ <div class="wallpaper"></div>
+ <div class="icons">
+  <div class="desk-icon" data-open="files"><span class="emoji">📁</span>Explorador</div>
+  <div class="desk-icon" data-open="settings"><span class="emoji">⚙️</span>Configurações</div>
+  <div class="desk-icon" data-open="about"><span class="emoji">🖥️</span>Este PhUI</div>
+  <div class="desk-icon" data-open="watcher"><span class="emoji">🛡️</span>Watcher</div>
+ </div>
+ <section class="window" id="win-files">
+  <div class="titlebar"><span class="win-title">Explorador de Arquivos</span><div class="win-controls"><button data-min>—</button><button data-max>□</button><button class="close" data-close>×</button></div></div>
+  <div class="content"><h2>Acesso rápido</h2><div class="file-row">📁 Documentos</div><div class="file-row">📁 Downloads</div><div class="file-row">📁 Imagens</div><div class="file-row">📁 Jogos</div><p class="status">Prévia: esta versão demonstra a interface. Ainda não acessa os arquivos reais do Android.</p></div>
+ </section>
+ <section class="window" id="win-settings">
+  <div class="titlebar"><span class="win-title">Configurações</span><div class="win-controls"><button data-min>—</button><button data-max>□</button><button class="close" data-close>×</button></div></div>
+  <div class="content"><h2>Configurações do PhUI</h2><p>Personalização</p><button id="blueTheme">Tema azul padrão</button> <button id="darkTheme">Tema escuro</button><p>Resolução e desempenho serão configurados na versão executável.</p></div>
+ </section>
+ <section class="window" id="win-about">
+  <div class="titlebar"><span class="win-title">Sobre o PhUI</span><div class="win-controls"><button data-min>—</button><button data-max>□</button><button class="close" data-close>×</button></div></div>
+  <div class="content"><h2>PhUI 1.0 — Preview</h2><p>Um ambiente de desktop inspirado no Windows 10, planejado para o GameHub.</p><p><b>Dispositivo-alvo:</b> POCO F7 · 12 GB RAM</p><p><b>Estado:</b> protótipo visual inicial</p><p class="status">Ainda não é um sistema operacional nem um executável Windows.</p></div>
+ </section>
+ <section class="window" id="win-watcher">
+  <div class="titlebar"><span class="win-title">Phoenix Watcher</span><div class="win-controls"><button data-min>—</button><button data-max>□</button><button class="close" data-close>×</button></div></div>
+  <div class="content"><h2>Monitor de estabilidade</h2><p>Estado: interface de demonstração</p><div class="file-row">✓ Interface carregada</div><div class="file-row">✓ Eventos básicos ativos</div><div class="file-row">○ Monitoramento real do processo — ainda não integrado</div><div class="file-row">○ Phoenix Repair — ainda não integrado</div><p class="status">Os agentes reais serão implementados no aplicativo empacotado; esta tela não finge monitorar o GameHub.</p></div>
+ </section>
+ <div class="start-menu" id="startMenu"><div class="start-head">Iniciar</div><div class="tiles">
+  <button class="tile" data-open="files">📁<br>Explorador</button><button class="tile" data-open="settings">⚙️<br>Configurações</button><button class="tile" data-open="about">🖥️<br>Sobre o PhUI</button><button class="tile" data-open="watcher">🛡️<br>Phoenix Watcher</button><button class="tile" onclick="notify('Mais aplicativos serão adicionados nas próximas versões.')">＋<br>Aplicativos</button><button class="tile" onclick="notify('PhUI 1.0 Preview')">ℹ️<br>Informações</button>
+ </div></div>
+ <div class="taskbar"><button class="start-btn" id="startBtn">⊞</button><input class="search" placeholder="Digite aqui para pesquisar" id="search"><button class="task" data-open="files">📁</button><button class="task" data-open="settings">⚙️</button><div class="tray"><span id="clock">--:--</span>　🔊　⌃</div></div>
+ <div id="toast"></div>
+</div>
+<script>
+const menu=document.getElementById('startMenu');
+function notify(msg){const t=document.getElementById('toast');t.textContent=msg;t.style.display='block';clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.style.display='none',2400)}
+function openWin(name){const w=document.getElementById('win-'+name);if(!w)return;w.classList.add('show');w.style.zIndex=++window.topZ;menu.classList.remove('open')}
+window.topZ=5;
+document.getElementById('startBtn').onclick=()=>menu.classList.toggle('open');
+document.querySelectorAll('[data-open]').forEach(el=>el.addEventListener('click',()=>openWin(el.dataset.open)));
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('.window').classList.remove('show'));
+document.querySelectorAll('[data-min]').forEach(b=>b.onclick=()=>b.closest('.window').classList.remove('show'));
+document.querySelectorAll('[data-max]').forEach(b=>b.onclick=()=>{const w=b.closest('.window');if(w.dataset.maxed==='1'){w.style.left=w.dataset.left;w.style.top=w.dataset.top;w.style.width=w.dataset.width;w.style.height=w.dataset.height;w.dataset.maxed='0'}else{w.dataset.left=w.style.left;w.dataset.top=w.style.top;w.dataset.width=w.style.width;w.dataset.height=w.style.height;w.style.left='0';w.style.top='0';w.style.width='100%';w.style.height='calc(100% - 48px)';w.dataset.maxed='1'}});
+document.querySelectorAll('.window').forEach(w=>{const bar=w.querySelector('.titlebar');let drag=false,dx=0,dy=0;bar.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;drag=true;dx=e.clientX-w.offsetLeft;dy=e.clientY-w.offsetTop;w.style.zIndex=++window.topZ;bar.setPointerCapture(e.pointerId)});bar.addEventListener('pointermove',e=>{if(!drag)return;w.style.left=Math.max(0,Math.min(innerWidth-w.offsetWidth,e.clientX-dx))+'px';w.style.top=Math.max(0,Math.min(innerHeight-70,e.clientY-dy))+'px'});bar.addEventListener('pointerup',()=>drag=false);});
+document.getElementById('blueTheme').onclick=()=>{document.getElementById('desktop').style.background='linear-gradient(135deg,#0879bd,#063c78 55%,#071c42)';notify('Tema azul aplicado')};
+document.getElementById('darkTheme').onclick=()=>{document.getElementById('desktop').style.background='linear-gradient(135deg,#20242b,#090b10)';notify('Tema escuro aplicado')};
+document.getElementById('search').addEventListener('keydown',e=>{if(e.key==='Enter'){const q=e.target.value.toLowerCase();const n=q.includes('arquivo')?'files':q.includes('config')?'settings':q.includes('watch')?'watcher':'about';openWin(n);e.target.value=''}});
+function tick(){document.getElementById('clock').textContent=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}tick();setInterval(tick,1000);
+document.addEventListener('click',e=>{if(!e.target.closest('#startMenu')&&!e.target.closest('#startBtn'))menu.classList.remove('open')});
+</script>
+</body></html>
