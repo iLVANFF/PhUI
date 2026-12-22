@@ -2,12 +2,12 @@
   "name": "phui-desktop",
   "version": "1.0.0",
   "description": "PhUI desktop environment prototype for GameHub/Wine compatibility testing",
-  "main": "main.js",
+  "main": "boot.js",
   "author": "PhUI Project",
   "license": "UNLICENSED",
   "scripts": {
     "start": "electron .",
-    "dist:win": "electron-builder --win portable"
+    "dist:win": "electron-builder --win zip --x64"
   },
   "devDependencies": {
     "electron": "35.7.5",
@@ -21,6 +21,7 @@
       "output": "dist"
     },
     "files": [
+      "boot.js",
       "main.js",
       "src/**/*",
       "package.json"
@@ -28,7 +29,7 @@
     "win": {
       "target": [
         {
-          "target": "portable",
+          "target": "zip",
           "arch": [
             "x64"
           ]
