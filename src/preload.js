@@ -1,0 +1,6 @@
+const { contextBridge, ipcRenderer } = require('electron');
+
+contextBridge.exposeInMainWorld('phui', {
+  roots: () => ipcRenderer.invoke('fs:roots'),
+  list: (dir) => ipcRenderer.invoke('fs:list', dir)
+});
