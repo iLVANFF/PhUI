@@ -46,7 +46,24 @@ ipcMain.handle("fs:list", async (_event, dir) => {
     return { path: current, parent, error: error.code || error.message };
   }
 });
-
+ipcMain.handle("fs:open", async (_event, file) => {
+  const ext = path.extname(file).slice(1).toLowerCase();
+  const images = { png: "png", jpg: "jpeg", jpeg: "jpeg", gif: "gif", webp: "webp", bmp: "bmp" };
+  const texts = ["txt", "log", "md", "json", "ini", "cfg", "xml", "csv", "js", "css", "html"];
+  if (!images[ext] && !texts.includes(ext)) return { error: "Tipo de arquivo ainda não suportado." };
+  try {
+    const { size } = await fs.promises.stat(file);
+    if (size > (images[ext] ? 10 : 1) * 1024 * 1024) return { error: "Arquivo grande demais para abrir." };
+    if (images[ext]) {
+      const base64 = await fs.promises.readFile(file, "base64");
+      return { type: "image", data: `data:image/${images[ext]};base64,${base64}` };
+    }
+    return { type: "text", data: await fs.promises.readFile(file, "utf8") };
+  } catch (error) {
+    log("EXPLORER", error.message);
+    return { error: "Não foi possível abrir o arquivo." };
+  }
+});
 function createWindow() {
   mainWindow = new BrowserWindow({
     width: 1280,
