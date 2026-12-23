@@ -64,6 +64,37 @@ ipcMain.handle("fs:open", async (_event, file) => {
     return { error: "Não foi possível abrir o arquivo." };
   }
 });
+ipcMain.handle("fs:run", async (_event, file) => {
+  const { dialog, shell } = require("electron");
+  const { spawn } = require("child_process");
+  const ext = path.extname(file).toLowerCase();
+  if (![".exe", ".bat", ".msi", ".lnk"].includes(ext)) return { error: "Tipo não executável." };
+
+  const answer = await dialog.showMessageBox(mainWindow, {
+    type: "warning",
+    title: "PhUI",
+    message: `Executar ${path.basename(file)}?`,
+    detail: "Só execute programas de fontes em que você confia.",
+    buttons: ["Cancelar", "Executar"],
+    defaultId: 0,
+    cancelId: 0
+  });
+  if (answer.response !== 1) return {};
+
+  if (ext === ".exe") {
+    return new Promise((resolve) => {
+      const child = spawn(file, [], { cwd: path.dirname(file), detached: true, stdio: "ignore" });
+      child.once("error", (error) => {
+        log("RUN", error.message);
+        resolve({ error: "Não foi possível executar." });
+      });
+      child.once("spawn", () => { child.unref(); resolve({}); });
+    });
+  }
+
+  const failure = await shell.openPath(file);
+  return failure ? { error: failure } : {};
+});
 function createWindow() {
   mainWindow = new BrowserWindow({
     width: 1280,
