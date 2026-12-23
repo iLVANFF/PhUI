@@ -21,6 +21,11 @@
   }
 
   async function inicio() {
+        if (/\.(exe|bat|msi|lnk)$/i.test(item.name)) {
+      const res = await window.phui.run(item.path);
+      if (res.error) notify(res.error);
+      return;
+        }
     const locais = await window.phui.roots();
     titulo('Este PhUI');
     locais.forEach((l) => linha(l.name, PASTA, () => abrir(l.path)));
