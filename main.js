@@ -95,6 +95,7 @@ ipcMain.handle("fs:run", async (_event, file) => {
   const failure = await shell.openPath(file);
   return failure ? { error: failure } : {};
 });
+require("./src/apps-main.js");
 function createWindow() {
   mainWindow = new BrowserWindow({
     width: 1280,
