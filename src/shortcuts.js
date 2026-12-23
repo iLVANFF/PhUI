@@ -1,51 +1,56 @@
 (() => {
-  const CHAVE = 'phui-atalhos';
   const area = document.createElement('div');
   area.style.cssText = 'position:absolute;top:18px;left:110px;bottom:60px;display:flex;flex-direction:column;flex-wrap:wrap;align-content:flex-start;gap:12px;pointer-events:none';
   document.querySelector('.wallpaper').after(area);
 
-  function ler() {
-    try { return JSON.parse(localStorage.getItem(CHAVE)) || []; }
-    catch { return []; }
-  }
+  const ler = (chave) => { try { return JSON.parse(localStorage.getItem(chave)) || []; } catch { return []; } };
+  const gravar = (chave, v) => localStorage.setItem(chave, JSON.stringify(v));
+  let anterior = '';
 
-  function salvar(lista) {
-    localStorage.setItem(CHAVE, JSON.stringify(lista));
-    desenhar();
-  }
-
-  function desenhar() {
+  async function desenhar() {
+    const ocultos = ler('phui-ocultos');
+    const vistos = new Set();
+    const apps = [...ler('phui-atalhos'), ...await window.phui.installed()]
+      .filter((a) => !ocultos.includes(a.path) && !vistos.has(a.path) && vistos.add(a.path));
+    const atual = JSON.stringify(apps);
+    if (atual === anterior) return;
+    anterior = atual;
     area.replaceChildren();
-    ler().forEach((app) => {
+
+    apps.forEach((a) => {
       const icone = document.createElement('div');
       icone.className = 'desk-icon';
       icone.style.cssText = 'position:relative;pointer-events:auto;overflow-wrap:anywhere';
-      icone.innerHTML = '<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8"><path d="M3 4h18v16H3zM3 9h18"/></svg><br>';
-      icone.append(app.name.replace(/\.(exe|bat|msi|lnk)$/i, ''));
+      const img = document.createElement('img');
+      img.width = img.height = 36;
+      window.phui.icon(a.path).then((dados) => { if (dados) img.src = dados; });
+      icone.append(img, document.createElement('br'), a.name.replace(/\.(exe|bat|msi|lnk)$/i, ''));
       icone.onclick = async () => {
-        const r = await window.phui.run(app.path);
+        const r = await window.phui.run(a.path);
         if (r.error) notify(r.error);
       };
 
-      const remover = document.createElement('button');
-      remover.textContent = '×';
-      remover.title = 'Remover atalho';
-      remover.style.cssText = 'position:absolute;top:0;right:0;border:0;background:#0008;color:white;cursor:pointer';
-      remover.onclick = (e) => {
+      const x = document.createElement('button');
+      x.textContent = '×';
+      x.style.cssText = 'position:absolute;top:0;right:0;border:0;background:#0008;color:white';
+      x.onclick = (e) => {
         e.stopPropagation();
-        salvar(ler().filter((a) => a.path !== app.path));
+        gravar('phui-atalhos', ler('phui-atalhos').filter((i) => i.path !== a.path));
+        gravar('phui-ocultos', [...ler('phui-ocultos'), a.path]);
+        desenhar();
       };
-      icone.append(remover);
+      icone.append(x);
       area.append(icone);
     });
   }
 
   window.pinApp = (item) => {
-    const lista = ler();
-    if (lista.some((a) => a.path === item.path)) return notify('Esse atalho já existe.');
-    salvar([...lista, { name: item.name, path: item.path }]);
+    gravar('phui-ocultos', ler('phui-ocultos').filter((p) => p !== item.path));
+    gravar('phui-atalhos', [...ler('phui-atalhos').filter((a) => a.path !== item.path), { name: item.name, path: item.path }]);
     notify('Atalho criado na área de trabalho.');
+    desenhar();
   };
 
   desenhar();
+  setInterval(desenhar, 10000);
 })();
