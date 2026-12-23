@@ -2,6 +2,7 @@
   const area = document.querySelector('#win-files .content');
   const PASTA = '<path fill="#f7c64b" d="M2 5h7l2 2h11v12H2z"/>';
   const ARQUIVO = '<path fill="none" stroke="#555" stroke-width="1.8" d="M6 2h8l4 4v16H6zM14 2v4h4"/>';
+  const PROGRAMA = /\.(exe|bat|msi|lnk)$/i;
 
   function linha(texto, icone, acao) {
     const div = document.createElement('div');
@@ -11,6 +12,7 @@
     div.append(texto);
     div.onclick = acao;
     area.append(div);
+    return div;
   }
 
   function titulo(texto) {
@@ -33,12 +35,21 @@
     if (r.parent) linha('Subir um nível', PASTA, () => abrir(r.parent));
     if (r.error) return area.append('Não foi possível abrir: ' + r.error);
     if (!r.items.length) return area.append('Pasta vazia');
-    r.items.forEach((i) => linha(i.name, i.dir ? PASTA : ARQUIVO,
-      i.dir ? () => abrir(i.path) : () => ver(i, r.path)));
+    r.items.forEach((i) => {
+      const div = linha(i.name, i.dir ? PASTA : ARQUIVO,
+        i.dir ? () => abrir(i.path) : () => ver(i, r.path));
+      if (!i.dir && PROGRAMA.test(i.name)) {
+        const fixar = document.createElement('button');
+        fixar.textContent = 'Fixar';
+        fixar.style.cssText = 'float:right;cursor:pointer';
+        fixar.onclick = (e) => { e.stopPropagation(); window.pinApp(i); };
+        div.append(fixar);
+      }
+    });
   }
 
   async function ver(item, pasta) {
-    if (/\.(exe|bat|msi|lnk)$/i.test(item.name)) {
+    if (PROGRAMA.test(item.name)) {
       const res = await window.phui.run(item.path);
       if (res.error) notify(res.error);
       return;
