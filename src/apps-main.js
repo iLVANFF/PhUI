@@ -1,3 +1,4 @@
+process.env.MOZ_DISABLE_CONTENT_SANDBOX = '1';
 const { app, ipcMain, shell } = require('electron');
 const fs = require('fs');
 const path = require('path');
