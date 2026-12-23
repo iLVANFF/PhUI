@@ -3,6 +3,8 @@
   const PASTA = '<path fill="#f7c64b" d="M2 5h7l2 2h11v12H2z"/>';
   const ARQUIVO = '<path fill="none" stroke="#555" stroke-width="1.8" d="M6 2h8l4 4v16H6zM14 2v4h4"/>';
   const PROGRAMA = /\.(exe|bat|msi|lnk)$/i;
+  const VIDEO = /\.(mp4|webm|m4v)$/i;
+  const AUDIO = /\.(mp3|wav|ogg|m4a)$/i;
 
   function linha(texto, icone, acao) {
     const div = document.createElement('div');
@@ -54,11 +56,20 @@
       if (res.error) notify(res.error);
       return;
     }
-    const r = await window.phui.open(item.path);
+    const midia = VIDEO.test(item.name) ? 'video' : AUDIO.test(item.name) ? 'audio' : null;
+    const r = midia ? {} : await window.phui.open(item.path);
     titulo(item.name);
     linha('Voltar', PASTA, () => abrir(pasta));
     if (r.error) return area.append(r.error);
-    if (r.type === 'image') {
+    if (midia) {
+      const player = document.createElement(midia);
+      player.controls = true;
+      player.style.width = '100%';
+      if (midia === 'video') player.style.maxHeight = '70%';
+      player.onerror = () => player.replaceWith('Formato não suportado.');
+      player.src = 'file:///' + encodeURI(item.path.replace(/\\/g, '/')).replace(/#/g, '%23').replace(/\?/g, '%3F');
+      area.append(player);
+    } else if (r.type === 'image') {
       const img = document.createElement('img');
       img.src = r.data;
       img.style.maxWidth = '100%';
@@ -70,6 +81,10 @@
       area.append(pre);
     }
   }
+
+  // Fechar ou minimizar a janela para o vídeo
+  document.querySelectorAll('#win-files [data-close], #win-files [data-min]').forEach((b) =>
+    b.addEventListener('click', () => area.querySelectorAll('video,audio').forEach((m) => m.pause())));
 
   if (window.phui) inicio();
   else titulo('Erro: o preload.js não carregou');
