@@ -156,3 +156,4 @@ ipcMain.handle('apps:restore', (_e, pid) => {
     return { error: 'Não foi possível restaurar: ' + erro.message };
   }
 });
+require('./files-main.js');
