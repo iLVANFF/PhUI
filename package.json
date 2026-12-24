@@ -9,6 +9,9 @@
     "start": "electron .",
     "dist:win": "electron-builder --win zip --x64"
   },
+  "dependencies": {
+    "koffi": "2.9.0"
+  },
   "devDependencies": {
     "electron": "22.3.27",
     "electron-builder": "26.0.12"
@@ -30,9 +33,7 @@
       "target": [
         {
           "target": "zip",
-          "arch": [
-            "x64"
-          ]
+          "arch": ["x64"]
         }
       ]
     }
