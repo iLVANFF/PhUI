@@ -40,3 +40,45 @@ ipcMain.handle('files:trash', async (evento, alvo) => {
   if (r.response !== 1) return { cancelado: true };
   return tentar(() => shell.trashItem(path.resolve(alvo)));
 });
+
+// Colar (copiar ou mover) sem sobrescrever
+ipcMain.handle('files:paste', (_e, origem, pasta, mover) => {
+  const de = path.resolve(origem);
+  const onde = path.resolve(pasta);
+  if (mover && protegido(de)) return { error: 'Item protegido do sistema.' };
+  if (path.dirname(de) === de) return { error: 'Não dá para copiar um disco inteiro.' };
+  if ((onde + path.sep).toLowerCase().startsWith((de + path.sep).toLowerCase())) {
+    return { error: 'Não dá para colar uma pasta dentro dela mesma.' };
+  }
+
+  let destino = path.join(onde, path.basename(de));
+  if (mover && fs.existsSync(destino)) return { error: 'Já existe um item com esse nome.' };
+  const { name, ext } = path.parse(de);
+  for (let n = 1; fs.existsSync(destino); n++) {
+    destino = path.join(onde, `${name} - Cópia${n > 1 ? ` (${n})` : ''}${ext}`);
+  }
+
+  const copiar = () => fs.promises.cp(de, destino, { recursive: true, force: false, errorOnExist: true });
+  return tentar(async () => {
+    if (!mover) return copiar();
+    try {
+      await fs.promises.rename(de, destino);
+    } catch (erro) {
+      if (erro.code !== 'EXDEV') throw erro;
+      // Entre discos: copia e manda o original para a Lixeira
+      await copiar();
+      await shell.trashItem(de);
+    }
+  });
+});
+
+// Salvar texto editado
+ipcMain.handle('files:write', (_e, arquivo, texto) => {
+  if (protegido(arquivo)) return { error: 'Item protegido do sistema.' };
+  if (!/\.(txt|log|md|json|ini|cfg|xml|csv|js|css|html)$/i.test(arquivo)) return { error: 'Tipo não editável.' };
+  return tentar(async () => {
+    const atual = await fs.promises.readFile(arquivo, 'utf8');
+    if (atual.includes('\uFFFD')) throw new Error('codificação diferente, para não estragar o arquivo');
+    await fs.promises.writeFile(arquivo, texto, 'utf8');
+  });
+});
