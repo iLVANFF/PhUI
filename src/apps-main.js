@@ -34,3 +34,60 @@ ipcMain.handle('apps:icon', async (_e, arquivo) => {
   try { if (/\.lnk$/i.test(arquivo)) alvo = shell.readShortcutLink(arquivo).target || arquivo; } catch {}
   try { return (await app.getFileIcon(alvo, { size: 'large' })).toDataURL(); } catch { return null; }
 });
+// Programas abertos pelo PhUI
+const { dialog, BrowserWindow } = require('electron');
+const { spawn } = require('child_process');
+const rodando = new Map();
+
+async function confirmar(evento, message, detail, botao) {
+  const janela = BrowserWindow.fromWebContents(evento.sender);
+  const r = await dialog.showMessageBox(janela, {
+    type: 'warning', title: 'PhUI', message, detail,
+    buttons: ['Cancelar', botao], defaultId: 0, cancelId: 0
+  });
+  return r.response === 1;
+}
+
+ipcMain.handle('apps:run', async (evento, arquivo) => {
+  if (!/\.(exe|bat|msi|lnk)$/i.test(arquivo)) return { error: 'Tipo não executável.' };
+  const nome = path.basename(arquivo).replace(/\.(exe|bat|msi|lnk)$/i, '');
+  if (!await confirmar(evento, `Executar ${nome}?`, 'Só execute programas em que você confia.', 'Executar')) return {};
+
+  let alvo = arquivo;
+  let pasta = path.dirname(arquivo);
+  let args = [];
+  if (/\.lnk$/i.test(arquivo)) {
+    try {
+      const atalho = shell.readShortcutLink(arquivo);
+      alvo = atalho.target;
+      pasta = atalho.cwd || path.dirname(alvo);
+      args = (atalho.args?.match(/"[^"]*"|\S+/g) || []).map((a) => a.replace(/"/g, ''));
+    } catch {}
+  }
+
+  if (!/\.exe$/i.test(alvo)) {
+    const falha = await shell.openPath(arquivo);
+    return falha ? { error: falha } : {};
+  }
+  if (/firefox\.exe$/i.test(alvo)) args.push('--wait-for-browser');
+
+  return new Promise((resolve) => {
+    const filho = spawn(alvo, args, { cwd: pasta, detached: true, stdio: 'ignore' });
+    filho.once('error', () => resolve({ error: 'Não foi possível executar.' }));
+    filho.once('spawn', () => {
+      rodando.set(filho.pid, { nome, filho });
+      filho.once('exit', () => rodando.delete(filho.pid));
+      filho.unref();
+      resolve({});
+    });
+  });
+});
+
+ipcMain.handle('apps:running', () => [...rodando].map(([pid, p]) => ({ pid, nome: p.nome })));
+
+ipcMain.handle('apps:close', async (evento, pid) => {
+  const programa = rodando.get(pid);
+  if (programa && await confirmar(evento, `Fechar ${programa.nome}?`, 'O que não foi salvo pode ser perdido.', 'Fechar')) {
+    programa.filho.kill();
+  }
+});
