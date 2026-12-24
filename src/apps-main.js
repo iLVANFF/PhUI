@@ -104,3 +104,55 @@ ipcMain.handle('apps:close', async (evento, pid) => {
     programa.filho.kill();
   }
 });
+
+// Restaurar janelas de programas abertos
+let api = null;
+
+function carregarApi() {
+  if (api) return api;
+  const koffi = require('koffi');
+  const user32 = koffi.load('user32.dll');
+  koffi.proto('bool __stdcall EnumProc(void *hwnd, intptr_t lParam)');
+  api = {
+    enumerar: user32.func('bool __stdcall EnumWindows(EnumProc *cb, intptr_t lParam)'),
+    visivel: user32.func('bool __stdcall IsWindowVisible(void *hwnd)'),
+    minimizada: user32.func('bool __stdcall IsIconic(void *hwnd)'),
+    mostrar: user32.func('bool __stdcall ShowWindow(void *hwnd, int cmd)'),
+    frente: user32.func('bool __stdcall SetForegroundWindow(void *hwnd)'),
+    titulo: user32.func('int __stdcall GetWindowTextLengthA(void *hwnd)'),
+    classe: user32.func('int __stdcall GetClassNameA(void *hwnd, _Out_ uint8_t *nome, int max)'),
+    processo: user32.func('uint32_t __stdcall GetWindowThreadProcessId(void *hwnd, _Out_ uint32_t *pid)')
+  };
+  return api;
+}
+
+ipcMain.handle('apps:restore', (_e, pid) => {
+  const programa = rodando.get(pid);
+  if (!programa) return { error: 'Programa não encontrado.' };
+  try {
+    const w = carregarApi();
+    const firefox = /firefox/i.test(programa.nome);
+    const achadas = [];
+    w.enumerar((hwnd) => {
+      if (!w.visivel(hwnd) || !w.titulo(hwnd)) return true;
+      if (firefox) {
+        const nome = Buffer.alloc(256);
+        const tamanho = w.classe(hwnd, nome, 256);
+        if (nome.toString('latin1', 0, tamanho) === 'MozillaWindowClass') achadas.push(hwnd);
+      } else {
+        const dono = [0];
+        w.processo(hwnd, dono);
+        if (dono[0] === pid) achadas.push(hwnd);
+      }
+      return true;
+    }, 0);
+    if (!achadas.length) return { error: 'Janela não encontrada.' };
+    achadas.forEach((hwnd) => {
+      if (w.minimizada(hwnd)) w.mostrar(hwnd, 9);
+      w.frente(hwnd);
+    });
+    return {};
+  } catch (erro) {
+    return { error: 'Não foi possível restaurar: ' + erro.message };
+  }
+});
