@@ -88,8 +88,15 @@
       b.className = 'task';
       b.textContent = p.nome;
       b.style.cssText = 'white-space:nowrap;border-bottom:3px solid #4cc2ff';
-      b.onclick = () => window.phui.close(p.pid);
-      externos.append(b);
+            b.onclick = async () => {
+        const r = await window.phui.restore(p.pid);
+        if (r.error) notify(r.error);
+      };
+      const x = document.createElement('button');
+      x.className = 'task';
+      x.textContent = '×';
+      x.onclick = () => window.phui.close(p.pid);
+      externos.append(b, x);
     });
   }
 
