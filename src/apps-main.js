@@ -65,6 +65,19 @@ ipcMain.handle('apps:run', async (evento, arquivo) => {
     } catch {}
   }
 
+    if (/\.lnk$/i.test(arquivo) && !/\.exe$/i.test(alvo)) {
+    try {
+      const dados = fs.readFileSync(arquivo);
+      const busca = /[A-Z]:\\[^\0"<>|?*]+?\.exe/i;
+      const achado = dados.toString('latin1').match(busca)
+        || dados.toString('utf16le').match(busca)
+        || dados.subarray(1).toString('utf16le').match(busca);
+      if (achado) {
+        alvo = achado[0];
+        pasta = path.dirname(alvo);
+      }
+    } catch {}
+    }
   if (!/\.exe$/i.test(alvo)) {
     const falha = await shell.openPath(arquivo);
     return falha ? { error: falha } : {};
