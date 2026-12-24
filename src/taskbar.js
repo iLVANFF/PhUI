@@ -68,3 +68,30 @@
     });
   });
 })();
+// Programas de fora abertos pelo PhUI
+(() => {
+  const barra = document.querySelector('.taskbar');
+  const externos = document.createElement('div');
+  externos.style.cssText = 'display:flex;min-width:0;overflow:hidden';
+  barra.insertBefore(externos, barra.querySelector('.tray'));
+  let anterior = '';
+
+  async function atualizar() {
+    if (!window.phui) return;
+    const programas = await window.phui.running();
+    const atual = JSON.stringify(programas);
+    if (atual === anterior) return;
+    anterior = atual;
+    externos.replaceChildren();
+    programas.forEach((p) => {
+      const b = document.createElement('button');
+      b.className = 'task';
+      b.textContent = p.nome;
+      b.style.cssText = 'white-space:nowrap;border-bottom:3px solid #4cc2ff';
+      b.onclick = () => window.phui.close(p.pid);
+      externos.append(b);
+    });
+  }
+
+  setInterval(atualizar, 2000);
+})();
