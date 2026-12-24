@@ -3,51 +3,96 @@
   const PASTA = '<path fill="#f7c64b" d="M2 5h7l2 2h11v12H2z"/>';
   const ARQUIVO = '<path fill="none" stroke="#555" stroke-width="1.8" d="M6 2h8l4 4v16H6zM14 2v4h4"/>';
   const PROGRAMA = /\.(exe|bat|msi|lnk)$/i;
-  const VIDEO = /\.(mp4|webm|m4v)$/i;
-  const AUDIO = /\.(mp3|wav|ogg|m4a)$/i;
+  const TEXTO = /\.(txt|log|md|json|ini|cfg|xml|csv|js|css|html)$/i;
 
-  function linha(texto, icone, acao) {
-    const div = document.createElement('div');
-    div.className = 'file-row';
-    div.style.cssText = 'cursor:pointer;display:flex;align-items:center;gap:8px';
-    div.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24">${icone}</svg>`;
-    const nome = document.createElement('span');
-    nome.style.cssText = 'flex:1;overflow-wrap:anywhere';
-    nome.textContent = texto;
-    div.append(nome);
-    div.onclick = acao;
+  const estilo = document.createElement('style');
+  estilo.textContent = `
+    #win-files .content{padding:0;user-select:none}
+    .fx-barra{position:sticky;top:0;background:#f3f3f3;border-bottom:1px solid #ccc;padding:6px}
+    .fx-barra button{border:0;background:none;padding:6px 12px;cursor:pointer;color:#222}
+    .fx-caminho{background:#fff;border:1px solid #ccc;padding:5px 8px;margin-top:4px;overflow-wrap:anywhere}
+    .fx-item{display:grid;grid-template-columns:22px 1fr 90px;gap:6px;align-items:center;padding:7px 10px;cursor:pointer;overflow-wrap:anywhere}
+    .fx-item:hover{background:#cce8ff}
+    .fx-menu{position:fixed;z-index:1000;background:#fff;color:#222;border:1px solid #aaa;box-shadow:3px 3px 10px #0006;min-width:170px;padding:4px 0}
+    .fx-menu div{padding:8px 24px;cursor:pointer}
+    .fx-menu div:hover{background:#0078d7;color:#fff}`;
+  document.head.append(estilo);
+
+  function novo(tag, classe, texto) {
+    const el = document.createElement(tag);
+    if (classe) el.className = classe;
+    if (texto) el.textContent = texto;
+    return el;
+  }
+
+  const fecharMenu = () => document.querySelector('.fx-menu')?.remove();
+  document.addEventListener('pointerdown', (e) => { if (!e.target.closest('.fx-menu')) fecharMenu(); });
+
+  function menu(x, y, opcoes) {
+    fecharMenu();
+    const m = novo('div', 'fx-menu');
+    opcoes.forEach(([texto, acao]) => {
+      const op = novo('div', '', texto);
+      op.onclick = () => { fecharMenu(); acao(); };
+      m.append(op);
+    });
+    document.body.append(m);
+    m.style.left = Math.min(x, innerWidth - m.offsetWidth - 4) + 'px';
+    m.style.top = Math.max(0, Math.min(y, innerHeight - m.offsetHeight - 52)) + 'px';
+  }
+
+  // Botão direito ou dedo parado abre o menu
+  function comMenu(el, tocar, opcoes) {
+    let tempo, segurou = false, x = 0, y = 0;
+    const parar = () => clearTimeout(tempo);
+    el.onpointerdown = (e) => {
+      segurou = false; x = e.clientX; y = e.clientY;
+      if (e.button === 0) tempo = setTimeout(() => { segurou = true; menu(x, y, opcoes); }, 600);
+    };
+    el.onpointermove = (e) => { if (Math.hypot(e.clientX - x, e.clientY - y) > 10) parar(); };
+    el.onpointerup = el.onpointerleave = el.onpointercancel = parar;
+    el.onclick = () => { if (!segurou) tocar(); };
+    el.oncontextmenu = (e) => {
+      e.preventDefault(); e.stopPropagation(); parar();
+      menu(e.clientX, e.clientY, opcoes);
+    };
+  }
+
+  function topo(caminho, botoes) {
+    const barra = novo('div', 'fx-barra');
+    botoes.forEach(([texto, acao]) => {
+      const b = novo('button', '', texto);
+      b.onclick = acao;
+      barra.append(b);
+    });
+    barra.append(novo('div', 'fx-caminho', caminho));
+    area.replaceChildren(barra);
+    area.scrollTop = 0;
+    area.oncontextmenu = null;
+    return barra;
+  }
+
+  function item(nome, pasta, tipo) {
+    const div = novo('div', 'fx-item');
+    div.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24">${pasta ? PASTA : ARQUIVO}</svg>`;
+    div.append(novo('span', '', nome), novo('span', '', tipo));
     area.append(div);
     return div;
   }
 
-  function botao(texto, acao) {
-    const b = document.createElement('button');
-    b.textContent = texto;
-    b.style.cssText = 'cursor:pointer;padding:4px 8px';
-    b.onclick = (e) => { e.stopPropagation(); acao(); };
-    return b;
-  }
-
-  function titulo(texto) {
-    const h = document.createElement('h2');
-    h.textContent = texto;
-    area.replaceChildren(h);
-    area.scrollTop = 0;
-  }
-
-  // Caixa para digitar nomes
   function pedirNome(inicial, confirmar) {
-    area.querySelector('.caixa-nome')?.remove();
-    const caixa = document.createElement('div');
-    caixa.className = 'caixa-nome';
-    const campo = document.createElement('input');
+    area.querySelector('.fx-nome')?.remove();
+    const caixa = novo('div', 'fx-nome');
+    const campo = novo('input');
     campo.value = inicial;
-    campo.placeholder = 'Digite o nome';
-    campo.style.padding = '6px';
-    const ok = () => confirmar(campo.value);
-    campo.onkeydown = (e) => { if (e.key === 'Enter') ok(); };
-    caixa.append(campo, botao('OK', ok), botao('Cancelar', () => caixa.remove()));
-    area.querySelector('h2').after(caixa);
+    campo.placeholder = 'Nome';
+    const ok = novo('button', '', 'OK');
+    const nao = novo('button', '', 'Cancelar');
+    ok.onclick = () => confirmar(campo.value);
+    nao.onclick = () => caixa.remove();
+    campo.onkeydown = (e) => { if (e.key === 'Enter') confirmar(campo.value); };
+    caixa.append(campo, ok, nao);
+    area.querySelector('.fx-barra').append(caixa);
     campo.focus();
   }
 
@@ -59,64 +104,61 @@
 
   async function inicio() {
     const locais = await window.phui.roots();
-    titulo('Este PhUI');
-    locais.forEach((l) => linha(l.name, PASTA, () => abrir(l.path)));
+    topo('Este PhUI', []);
+    locais.forEach((l) => { item(l.name, true, 'Local').onclick = () => abrir(l.path); });
   }
 
   async function abrir(dir) {
     const r = await window.phui.list(dir);
-    titulo(r.path);
-    linha('Início', PASTA, inicio);
-    if (r.parent) linha('Subir um nível', PASTA, () => abrir(r.parent));
+    const nova = () => pedirNome('', (n) => concluir(window.phui.mkdir(r.path, n), r.path));
+    topo(r.path, [
+      ['⌂ Início', inicio],
+      ['↑ Acima', () => (r.parent ? abrir(r.parent) : inicio())],
+      ['+ Nova pasta', nova]
+    ]);
     if (r.error) return area.append('Não foi possível abrir: ' + r.error);
-    area.querySelector('h2').after(botao('+ Nova pasta', () =>
-      pedirNome('', (n) => concluir(window.phui.mkdir(r.path, n), r.path))));
-    if (!r.items.length) return area.append('Pasta vazia');
+    area.oncontextmenu = (e) => {
+      e.preventDefault();
+      menu(e.clientX, e.clientY, [['Nova pasta', nova], ['Atualizar', () => abrir(r.path)]]);
+    };
+    if (!r.items.length) area.append('Pasta vazia');
     r.items.forEach((i) => {
-      const div = linha(i.name, i.dir ? PASTA : ARQUIVO,
-        i.dir ? () => abrir(i.path) : () => ver(i, r.path));
-      if (!i.dir && PROGRAMA.test(i.name)) div.append(botao('Fixar', () => window.pinApp(i)));
-      div.append(
-        botao('Renomear', () => pedirNome(i.name, (n) => concluir(window.phui.rename(i.path, n), r.path))),
-        botao('Apagar', () => concluir(window.phui.trash(i.path), r.path))
+      const entrar = () => (i.dir ? abrir(i.path) : ver(i, r.path));
+      const opcoes = [['Abrir', entrar]];
+      if (!i.dir && TEXTO.test(i.name)) opcoes.push(['Editar (só leitura)', entrar]);
+      if (!i.dir && PROGRAMA.test(i.name)) opcoes.push(['Criar atalho', () => window.pinApp(i)]);
+      opcoes.push(
+        ['Renomear', () => pedirNome(i.name, (n) => concluir(window.phui.rename(i.path, n), r.path))],
+        ['Excluir', () => concluir(window.phui.trash(i.path), r.path)]
       );
+      const tipo = i.dir ? 'Pasta' : PROGRAMA.test(i.name) ? 'Programa' : 'Arquivo';
+      comMenu(item(i.name, i.dir, tipo), entrar, opcoes);
     });
   }
 
-  async function ver(item, pasta) {
-    if (PROGRAMA.test(item.name)) {
-      const res = await window.phui.run(item.path);
+  async function ver(arq, pasta) {
+    if (PROGRAMA.test(arq.name)) {
+      const res = await window.phui.run(arq.path);
       if (res.error) notify(res.error);
       return;
     }
-    const midia = VIDEO.test(item.name) ? 'video' : AUDIO.test(item.name) ? 'audio' : null;
-    const r = midia ? {} : await window.phui.open(item.path);
-    titulo(item.name);
-    linha('Voltar', PASTA, () => abrir(pasta));
+    const midia = /\.(mp4|webm|m4v)$/i.test(arq.name) ? 'video' : /\.(mp3|wav|ogg|m4a)$/i.test(arq.name) ? 'audio' : null;
+    const r = midia ? {} : await window.phui.open(arq.path);
+    topo(arq.name, [['← Voltar', () => abrir(pasta)]]);
     if (r.error) return area.append(r.error);
+    const el = novo(midia || (r.type === 'image' ? 'img' : 'pre'));
     if (midia) {
-      const player = document.createElement(midia);
-      player.controls = true;
-      player.style.width = '100%';
-      player.onerror = () => player.replaceWith('Formato não suportado.');
-      player.src = 'file:///' + encodeURI(item.path.replace(/\\/g, '/')).replace(/#/g, '%23').replace(/\?/g, '%3F');
-      area.append(player);
-    } else if (r.type === 'image') {
-      const img = document.createElement('img');
-      img.src = r.data;
-      img.style.maxWidth = '100%';
-      area.append(img);
-    } else {
-      const pre = document.createElement('pre');
-      pre.textContent = r.data;
-      pre.style.whiteSpace = 'pre-wrap';
-      area.append(pre);
-    }
+      el.controls = true;
+      el.src = 'file:///' + encodeURI(arq.path.replace(/\\/g, '/')).replace(/#/g, '%23').replace(/\?/g, '%3F');
+    } else if (r.type === 'image') el.src = r.data;
+    else el.textContent = r.data;
+    el.style.cssText = 'max-width:100%;white-space:pre-wrap;padding:8px';
+    area.append(el);
   }
 
   document.querySelectorAll('#win-files [data-close], #win-files [data-min]').forEach((b) =>
     b.addEventListener('click', () => area.querySelectorAll('video,audio').forEach((m) => m.pause())));
 
   if (window.phui) inicio();
-  else titulo('Erro: o preload.js não carregou');
+  else topo('Erro: o preload.js não carregou', []);
 })();
