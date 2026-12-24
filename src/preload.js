@@ -8,5 +8,6 @@ contextBridge.exposeInMainWorld('phui', {
   installed: () => ipcRenderer.invoke('apps:installed'),
   icon: (file) => ipcRenderer.invoke('apps:icon', file),
   running: () => ipcRenderer.invoke('apps:running'),
-  close: (pid) => ipcRenderer.invoke('apps:close', pid)
+  close: (pid) => ipcRenderer.invoke('apps:close', pid),
+  restore: (pid) => ipcRenderer.invoke('apps:restore', pid)
 });
