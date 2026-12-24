@@ -27,7 +27,8 @@
       "boot.js",
       "main.js",
       "src/**/*",
-      "package.json"
+      "package.json",
+      "!node_modules/koffi/doc/**"
     ],
     "win": {
       "target": [
