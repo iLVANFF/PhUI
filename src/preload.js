@@ -9,5 +9,8 @@ contextBridge.exposeInMainWorld('phui', {
   icon: (file) => ipcRenderer.invoke('apps:icon', file),
   running: () => ipcRenderer.invoke('apps:running'),
   close: (pid) => ipcRenderer.invoke('apps:close', pid),
-  restore: (pid) => ipcRenderer.invoke('apps:restore', pid)
+  restore: (pid) => ipcRenderer.invoke('apps:restore', pid),
+  mkdir: (dir, name) => ipcRenderer.invoke('files:mkdir', dir, name),
+  rename: (file, name) => ipcRenderer.invoke('files:rename', file, name),
+  trash: (file) => ipcRenderer.invoke('files:trash', file)
 });
