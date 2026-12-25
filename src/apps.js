@@ -150,6 +150,7 @@
   });
   botao('Zerar', rel, () => { inicio = null; acumulado = 0; });
   setInterval(() => {
+        if (!rel.closest('.window').classList.contains('show')) return;
     hora.textContent = new Date().toLocaleString('pt-BR');
     const t = (acumulado + (inicio === null ? 0 : Date.now() - inicio)) / 1000;
     crono.textContent = String(Math.floor(t / 60)).padStart(2, '0') + ':' + (t % 60).toFixed(1).padStart(4, '0');
