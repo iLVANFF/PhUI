@@ -129,7 +129,7 @@ function carregarApi() {
 ipcMain.handle('apps:restore', (_e, pid) => {
   const programa = rodando.get(pid);
   if (!programa) return { error: 'Programa não encontrado.' };
-  try {
+  try {l
     const w = carregarApi();
     const firefox = /firefox/i.test(programa.nome);
     const achadas = [];
@@ -157,3 +157,4 @@ ipcMain.handle('apps:restore', (_e, pid) => {
   }
 });
 require('./files-main.js');
+require('./watcher-main.js');
