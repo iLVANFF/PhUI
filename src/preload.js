@@ -14,5 +14,9 @@ contextBridge.exposeInMainWorld('phui', {
   rename: (file, name) => ipcRenderer.invoke('files:rename', file, name),
   trash: (file) => ipcRenderer.invoke('files:trash', file),
   paste: (from, dir, move) => ipcRenderer.invoke('files:paste', from, dir, move),
-  write: (file, text) => ipcRenderer.invoke('files:write', file, text)
+  write: (file, text) => ipcRenderer.invoke('files:write', file, text),
+  status: () => ipcRenderer.invoke('watcher:status'),
+  report: (text) => ipcRenderer.send('watcher:erro', text),
+  check: () => ipcRenderer.invoke('repair:check'),
+  clearLogs: () => ipcRenderer.invoke('repair:limpar')
 });
