@@ -1,5 +1,7 @@
 # PhUI 1.0
 
+![Tela do PhUI](tela.jpg)
+
 Ambiente de desktop inspirado no Windows 10, feito para rodar no Android
 através de um emulador de Windows (GameHub ou Winlator).
 
