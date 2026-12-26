@@ -6,7 +6,7 @@
 
   const css = document.createElement('style');
   css.textContent = `
-    #startMenu{background:#1c2130f5;border-radius:12px 12px 0 0;backdrop-filter:blur(12px)}
+    #startMenu{background:#1c2130f5;border-radius:12px 12px 0 0}
     #startMenu .tiles{grid-template-columns:repeat(auto-fill,minmax(105px,1fr))}
     #startMenu .tile{background:#ffffff14;border-radius:10px;text-align:center;min-height:86px}
     #startMenu .tile:hover{background:#2563eb}
