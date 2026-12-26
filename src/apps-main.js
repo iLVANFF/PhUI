@@ -83,7 +83,7 @@ ipcMain.handle('apps:run', async (evento, arquivo) => {
     return falha ? { error: falha } : {};
   }
   if (/firefox\.exe$/i.test(alvo)) args.push('--wait-for-browser');
-    if (/chrome\.exe$/i.test(alvo)) args.push('--no-sandbox', '--disable-gpu');
+      if (/chrome\.exe$/i.test(alvo)) args.push('--no-sandbox', '--disable-gpu', '--disable-gpu-compositing', '--in-process-gpu');
 
   return new Promise((resolve) => {
     const filho = spawn(alvo, args, { cwd: pasta, detached: true, stdio: 'ignore' });
