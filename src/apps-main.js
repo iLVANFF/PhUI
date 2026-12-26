@@ -83,6 +83,7 @@ ipcMain.handle('apps:run', async (evento, arquivo) => {
     return falha ? { error: falha } : {};
   }
   if (/firefox\.exe$/i.test(alvo)) args.push('--wait-for-browser');
+    if (/chrome\.exe$/i.test(alvo)) args.push('--no-sandbox', '--disable-gpu');
 
   return new Promise((resolve) => {
     const filho = spawn(alvo, args, { cwd: pasta, detached: true, stdio: 'ignore' });
@@ -129,7 +130,7 @@ function carregarApi() {
 ipcMain.handle('apps:restore', (_e, pid) => {
   const programa = rodando.get(pid);
   if (!programa) return { error: 'Programa não encontrado.' };
-  try {l
+  try {
     const w = carregarApi();
     const firefox = /firefox/i.test(programa.nome);
     const achadas = [];
