@@ -1,3 +1,10 @@
+// Mostra data e hora no fuso do Maranhão
+['toLocaleTimeString', 'toLocaleDateString', 'toLocaleString'].forEach((nome) => {
+  const original = Date.prototype[nome];
+  Date.prototype[nome] = function (idioma, opcoes) {
+    return original.call(this, idioma, { timeZone: 'America/Fortaleza', ...opcoes });
+  };
+});
 (() => {
   const icones = {
     '📁': '<path fill="#f7c64b" stroke="none" d="M2 5h7l2 2h11v12H2z"/>',
