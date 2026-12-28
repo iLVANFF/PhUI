@@ -82,3 +82,27 @@ ipcMain.handle('files:write', (_e, arquivo, texto) => {
     await fs.promises.writeFile(arquivo, texto, 'utf8');
   });
 });
+
+// Tamanho e data dos itens de uma pasta
+ipcMain.handle('files:info', async (_e, pasta) => {
+  const info = {};
+  try {
+    for (const nome of await fs.promises.readdir(pasta)) {
+      try {
+        const s = await fs.promises.stat(path.join(pasta, nome));
+        info[nome] = { tamanho: s.isDirectory() ? null : s.size, data: s.mtimeMs };
+      } catch {}
+    }
+  } catch {}
+  return info;
+});
+
+// Novo arquivo de texto, sem sobrescrever
+ipcMain.handle('files:newfile', (_e, pasta, nome) => {
+  if (!nomeValido(nome)) return { error: 'Nome inválido.' };
+  let final = nome.trim();
+  if (!path.extname(final)) final += '.txt';
+  const destino = path.join(pasta, final);
+  if (fs.existsSync(destino)) return { error: 'Já existe um item com esse nome.' };
+  return tentar(() => fs.promises.writeFile(destino, '', { flag: 'wx' }));
+});
