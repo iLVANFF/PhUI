@@ -160,3 +160,4 @@ ipcMain.handle('apps:restore', (_e, pid) => {
 require('./files-main.js');
 require('./watcher-main.js');
 require('./seguranca-main.js');
+require('./backup-main.js');
